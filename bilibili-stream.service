@@ -1,0 +1,35 @@
+[Unit]
+Description=Bilibili 24H Live Stream Push Service
+Documentation=https://github.com/your-repo/bilibili-stream
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/bilibili-stream
+ExecStart=/bin/bash /opt/bilibili-stream/stream.sh
+ExecStop=/bin/kill -SIGTERM $MAINPID
+
+# ====== 自动重启策略 ======
+# 无论什么原因退出都自动重启
+Restart=always
+# 重启前等待 5 秒
+RestartSec=5
+# 30 秒内最多重启 5 次，超过后等待更长时间
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+# ====== 看门狗（可选） ======
+# WatchdogSec=120
+
+# ====== 资源限制 ======
+# 防止日志撑爆磁盘
+LimitNOFILE=65536
+
+# ====== 环境 ======
+Environment=HOME=/root
+Environment=LANG=en_US.UTF-8
+
+[Install]
+WantedBy=multi-user.target
